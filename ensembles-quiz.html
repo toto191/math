@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Théorie des Ensembles — Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e4d9;
+    --muted: #7a7870;
+    --accent: #c9a84c;
+    --accent2: #5c8fff;
+    --good: #4caf82;
+    --bad: #e05a5a;
+    --card-r: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 1rem 5rem;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 0;
+  }
+  header { width: 100%; max-width: 720px; padding: 3.5rem 0 2rem; text-align: center; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+  h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); margin-bottom: 0.6rem; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+  /* NAV TABS */
+  .nav-tabs { width: 100%; max-width: 720px; display: flex; gap: 4px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 2rem; }
+  .nav-tab { flex: 1; padding: 9px 12px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.18s; }
+  .nav-tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-tab.active { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+
+  /* STATS */
+  .stats-bar { width: 100%; max-width: 720px; display: flex; gap: 12px; margin-bottom: 2rem; flex-wrap: wrap; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; flex: 1; min-width: 100px; text-align: center; }
+  .stat-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); display: block; }
+  .stat-val.good { color: var(--good); }
+  .stat-val.bad  { color: var(--bad); }
+  .stat-val.acc  { color: var(--accent); }
+  .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-top: 2px; }
+
+  /* PROGRESS */
+  .progress-wrap { width: 100%; max-width: 720px; margin-bottom: 1.5rem; }
+  .progress-track { width: 100%; height: 3px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 99px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* BADGE */
+  .category-badge { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; background: var(--bg3); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; color: var(--muted); display: inline-block; margin-bottom: 1.2rem; }
+
+  /* QUIZ CARD */
+  .card { width: 100%; max-width: 720px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-r); padding: 2.5rem 2.5rem 2rem; position: relative; transition: border-color 0.3s; }
+  .card.correct { border-color: var(--good); }
+  .card.wrong   { border-color: var(--bad); }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 0.8rem; }
+  .question { font-family: 'DM Serif Display', serif; font-size: clamp(1.1rem, 2.5vw, 1.4rem); font-weight: 400; line-height: 1.5; color: var(--text); margin-bottom: 2rem; }
+  .question .formula, .formula { font-family: 'DM Mono', monospace; font-size: 0.95em; color: var(--accent); background: rgba(201,168,76,0.08); padding: 2px 6px; border-radius: 4px; display: inline; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  @media (max-width: 500px) { .answers { grid-template-columns: 1fr; } .card { padding: 1.6rem 1.2rem 1.4rem; } }
+  .ans-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; cursor: pointer; text-align: left; line-height: 1.5; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
+  .ans-btn:hover:not(:disabled) { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.14); transform: translateY(-1px); }
+  .ans-btn:active:not(:disabled) { transform: translateY(0); }
+  .ans-btn:disabled { cursor: default; }
+  .ans-btn.selected-correct { background: rgba(76,175,130,0.12); border-color: var(--good); color: var(--good); }
+  .ans-btn.selected-wrong   { background: rgba(224,90,90,0.12);  border-color: var(--bad);  color: var(--bad); }
+  .ans-btn.reveal-correct   { background: rgba(76,175,130,0.08); border-color: rgba(76,175,130,0.4); color: var(--good); }
+  .ans-btn .ans-letter { font-size: 10px; color: var(--muted); margin-bottom: 4px; display: block; }
+  .feedback { min-height: 52px; padding: 14px 18px; border-radius: 10px; font-size: 14px; line-height: 1.6; opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; margin-bottom: 1.4rem; }
+  .feedback.show { opacity: 1; transform: translateY(0); }
+  .feedback.correct-fb { background: rgba(76,175,130,0.1); border: 1px solid rgba(76,175,130,0.25); color: #7ecfaa; }
+  .feedback.wrong-fb   { background: rgba(224,90,90,0.1);  border: 1px solid rgba(224,90,90,0.25);  color: #e88080; }
+  .feedback strong { font-weight: 500; display: block; margin-bottom: 4px; }
+  .feedback .expl  { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .feedback code, code { font-family: 'DM Mono', monospace; font-size: 12px; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+  .next-btn { display: none; width: 100%; padding: 14px; background: var(--accent); color: #0d0f14; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+  .next-btn:hover { background: #d4b35e; transform: translateY(-1px); }
+  .next-btn.visible { display: block; }
+  .hint-area { margin-top: 1rem; text-align: center; }
+  .hint-btn { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; text-decoration: underline; text-underline-offset: 3px; transition: color 0.15s; }
+  .hint-btn:hover { color: var(--text); }
+  .hint-text { display: none; margin-top: 8px; font-size: 13px; color: var(--accent2); font-family: 'DM Mono', monospace; background: rgba(92,143,255,0.08); border-radius: 6px; padding: 8px 12px; }
+  .hint-text.show { display: block; }
+
+  /* MODE BAR */
+  .mode-bar { width: 100%; max-width: 720px; display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .mode-btn { padding: 7px 16px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; font-family: 'DM Mono', monospace; cursor: pointer; letter-spacing: 0.06em; transition: all 0.15s; }
+  .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #0d0f14; }
+  .mode-btn:hover:not(.active) { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* RESULT */
+  #result-screen { display: none; width: 100%; max-width: 720px; text-align: center; }
+  #result-screen.show { display: block; }
+  .result-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-r); padding: 3rem 2rem; margin-bottom: 1.5rem; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 2.2rem; font-weight: 400; color: var(--accent); margin-bottom: 0.4rem; }
+  .result-score { font-family: 'DM Mono', monospace; font-size: 3.5rem; color: var(--text); display: block; margin: 1rem 0; }
+  .result-msg   { color: var(--muted); font-size: 14px; margin-bottom: 1.5rem; }
+  .missed-section { text-align: left; margin-top: 2rem; }
+  .missed-title { font-size: 12px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1rem; }
+  .missed-item  { background: rgba(224,90,90,0.07); border: 1px solid rgba(224,90,90,0.15); border-radius: 8px; padding: 10px 14px; margin-bottom: 6px; font-size: 13px; }
+  .missed-item .mi-q { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+  .missed-item .mi-a { font-family: 'DM Mono', monospace; color: var(--good); }
+  .restart-btn { padding: 14px 36px; background: var(--accent); color: #0d0f14; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.15s, transform 0.1s; margin-top: 1rem; }
+  .restart-btn:hover { background: #d4b35e; transform: translateY(-1px); }
+  #quiz-area { width: 100%; max-width: 720px; }
+
+  /* ══ COURS ══ */
+  #cours-area { display: none; width: 100%; max-width: 720px; }
+  #cours-area.show { display: block; }
+
+  .cours-chapters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.8rem; }
+  .chap-btn { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; font-family: 'DM Mono', monospace; cursor: pointer; letter-spacing: 0.07em; transition: all 0.15s; white-space: nowrap; }
+  .chap-btn:hover:not(.active) { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .chap-btn.active { background: var(--bg3); border-color: rgba(255,255,255,0.18); color: var(--text); }
+
+  .cours-block { display: none; }
+  .cours-block.show { display: block; }
+
+  .cours-h2 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; font-weight: 400; color: var(--text); margin-bottom: 0.4rem; }
+  .cours-intro { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 1.6rem; }
+
+  .tcard { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-r); overflow: hidden; margin-bottom: 1.4rem; }
+  .tcard-header { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); }
+  .tcard-title { font-family: 'DM Serif Display', serif; font-size: 1.05rem; font-weight: 400; color: var(--text); }
+  .tcard-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .ftable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ftable thead th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .ftable tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.12s; }
+  .ftable tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .ftable tbody tr:last-child { border-bottom: none; }
+  .ftable td { padding: 11px 14px; vertical-align: middle; line-height: 1.5; }
+  .ftable .td-formula { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); white-space: nowrap; }
+  .ftable .td-name { font-weight: 500; color: var(--text); min-width: 140px; }
+  .ftable .td-note { color: var(--muted); font-size: 12px; }
+
+  .badge-warn { display: inline-block; font-size: 10px; font-family: 'DM Mono', monospace; background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.25); color: var(--accent); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+
+  .info-box { background: rgba(92,143,255,0.07); border: 1px solid rgba(92,143,255,0.18); border-radius: 10px; padding: 14px 18px; font-size: 13px; color: #8aabf0; line-height: 1.7; margin-bottom: 1.4rem; }
+  .info-box strong { font-weight: 500; color: var(--accent2); display: block; margin-bottom: 4px; }
+
+  .venn-svg { width: 100%; max-width: 420px; display: block; margin: 0 auto 1.2rem; }
+
+  /* ANIMATIONS */
+  @keyframes pop { 0%{transform:scale(0.95);opacity:0} 60%{transform:scale(1.02)} 100%{transform:scale(1);opacity:1} }
+  .card-enter  { animation: pop 0.3s  cubic-bezier(0.4,0,0.2,1) both; }
+  .block-enter { animation: pop 0.25s cubic-bezier(0.4,0,0.2,1) both; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .card.shake { animation: shake 0.3s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Mathématiques · Logique formelle</div>
+  <h1>Théorie des <em>Ensembles</em></h1>
+  <p class="subtitle">Cours de référence &amp; entraînement par la pratique</p>
+</header>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('quiz')">Quiz</button>
+  <button class="nav-tab" onclick="switchTab('cours')">Cours &amp; Formules</button>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div class="mode-bar" id="mode-bar">
+  <button class="mode-btn active" onclick="setMode('all')">Toutes</button>
+  <button class="mode-btn" onclick="setMode('complementaire')">Complémentaire</button>
+  <button class="mode-btn" onclick="setMode('distributivite')">Distributivité</button>
+  <button class="mode-btn" onclick="setMode('demorgan')">De Morgan</button>
+  <button class="mode-btn" onclick="setMode('inclusion')">Inclusion</button>
+  <button class="mode-btn" onclick="setMode('difficile')">Difficiles ★</button>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-val" id="stat-q">0</span><span class="stat-lbl">Questions</span></div>
+  <div class="stat"><span class="stat-val good" id="stat-ok">0</span><span class="stat-lbl">Correctes</span></div>
+  <div class="stat"><span class="stat-val bad"  id="stat-ko">0</span><span class="stat-lbl">Erreurs</span></div>
+  <div class="stat"><span class="stat-val acc"  id="stat-pct">—</span><span class="stat-lbl">Taux</span></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div id="quiz-area">
+  <div class="category-badge" id="cat-badge">—</div>
+  <div class="card card-enter" id="main-card">
+    <div class="q-num" id="q-num">Question 1</div>
+    <div class="question" id="question-text"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Question suivante →</button>
+    <div class="hint-area">
+      <button class="hint-btn" id="hint-btn" onclick="showHint()">Voir un indice</button>
+      <div class="hint-text" id="hint-text"></div>
+    </div>
+  </div>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-title" id="result-emoji">Excellent !</div>
+    <span class="result-score" id="result-score">—</span>
+    <p class="result-msg" id="result-msg"></p>
+    <div class="missed-section" id="missed-section"></div>
+    <button class="restart-btn" onclick="restart()">Recommencer</button>
+  </div>
+</div>
+
+<!-- ══════════ COURS ══════════ -->
+<div id="cours-area">
+
+  <div class="cours-chapters">
+    <button class="chap-btn active" onclick="showChap('special',this)">Éléments spéciaux</button>
+    <button class="chap-btn" onclick="showChap('complement',this)">Complémentaire</button>
+    <button class="chap-btn" onclick="showChap('alg',this)">Lois algébriques</button>
+    <button class="chap-btn" onclick="showChap('distrib',this)">Distributivité</button>
+    <button class="chap-btn" onclick="showChap('demorgan',this)">De Morgan</button>
+    <button class="chap-btn" onclick="showChap('absorption',this)">Absorption</button>
+    <button class="chap-btn" onclick="showChap('inclusion',this)">Inclusion</button>
+    <button class="chap-btn" onclick="showChap('diff',this)">Différence</button>
+    <button class="chap-btn" onclick="showChap('memo',this)">Mémo global</button>
+  </div>
+
+  <!-- 1. ÉLÉMENTS SPÉCIAUX -->
+  <div class="cours-block show" id="chap-special">
+    <div class="cours-h2">Éléments spéciaux : E et ∅</div>
+    <p class="cours-intro">E est l'ensemble universel (contient tout). ∅ est l'ensemble vide. Ils jouent le rôle de neutres et d'absorbants selon l'opération utilisée.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Rôles de E et ∅</div><div class="tcard-sub">Neutre vs absorbant</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th><th>Remarque</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ E = A</td><td class="td-name">Neutre de ∩</td><td class="td-note">E ne retire rien à l'intersection</td></tr>
+          <tr><td class="td-formula">A ∪ ∅ = A</td><td class="td-name">Neutre de ∪</td><td class="td-note">∅ n'ajoute rien à l'union</td></tr>
+          <tr><td class="td-formula">A ∪ E = E</td><td class="td-name">E absorbant pour ∪</td><td class="td-note">E avale tout par ∪</td></tr>
+          <tr><td class="td-formula">A ∩ ∅ = ∅</td><td class="td-name">∅ absorbant pour ∩</td><td class="td-note">∅ avale tout par ∩</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box"><strong>Analogie algébrique</strong>E joue le rôle de 1 pour ∩ (neutre) et de 0 pour ∪ (absorbant). ∅ joue l'inverse : neutre pour ∪, absorbant pour ∩.</div>
+  </div>
+
+  <!-- 2. COMPLÉMENTAIRE -->
+  <div class="cours-block" id="chap-complement">
+    <div class="cours-h2">Complémentaire</div>
+    <p class="cours-intro">Le complémentaire Ā contient tous les éléments de E qui ne sont pas dans A. C'est le symétrique de A dans E.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Propriétés fondamentales</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th><th>Remarque</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∪ Ā = E</td><td class="td-name">Tiers exclu <span class="badge-warn">clé</span></td><td class="td-note">Tout élément est dans A ou dans Ā</td></tr>
+          <tr><td class="td-formula">A ∩ Ā = ∅</td><td class="td-name">Non-contradiction <span class="badge-warn">clé</span></td><td class="td-note">A et Ā sont disjoints</td></tr>
+          <tr><td class="td-formula">Ā̄ = A</td><td class="td-name">Double complémentation</td><td class="td-note">Deux négations s'annulent</td></tr>
+          <tr><td class="td-formula">Ē = ∅</td><td class="td-name">Complément de E</td><td class="td-note">Rien n'est hors de E</td></tr>
+          <tr><td class="td-formula">∅̄ = E</td><td class="td-name">Complément de ∅</td><td class="td-note">Tout est hors de ∅</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <svg class="venn-svg" viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="300" height="90" rx="10" fill="rgba(201,168,76,0.1)" stroke="rgba(201,168,76,0.35)" stroke-width="1"/>
+      <text x="160" y="13" font-family="DM Mono,monospace" font-size="10" fill="#7a7870" text-anchor="middle">E (ensemble universel)</text>
+      <ellipse cx="108" cy="65" rx="72" ry="37" fill="rgba(92,143,255,0.2)" stroke="rgba(92,143,255,0.5)" stroke-width="1"/>
+      <rect x="180" y="21" width="129" height="88" rx="6" fill="rgba(76,175,130,0.15)" stroke="none"/>
+      <ellipse cx="108" cy="65" rx="72" ry="37" fill="none" stroke="rgba(92,143,255,0.5)" stroke-width="1"/>
+      <text x="95" y="70" font-family="DM Mono,monospace" font-size="14" fill="#8aabf0" text-anchor="middle">A</text>
+      <text x="238" y="70" font-family="DM Mono,monospace" font-size="14" fill="#7ecfaa" text-anchor="middle">Ā</text>
+      <text x="160" y="122" font-family="DM Sans,sans-serif" font-size="10" fill="#7a7870" text-anchor="middle">A ∪ Ā = E  ·  A ∩ Ā = ∅</text>
+    </svg>
+  </div>
+
+  <!-- 3. LOIS ALGÉBRIQUES -->
+  <div class="cours-block" id="chap-alg">
+    <div class="cours-h2">Lois algébriques de base</div>
+    <p class="cours-intro">∪ et ∩ partagent des propriétés similaires à l'addition et la multiplication : commutativité, associativité, et idempotence (propre aux ensembles).</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Commutativité</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Opération</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∪ B = B ∪ A</td><td class="td-name">∪ est commutative</td></tr>
+          <tr><td class="td-formula">A ∩ B = B ∩ A</td><td class="td-name">∩ est commutative</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Associativité</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Opération</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">(A∪B)∪C = A∪(B∪C)</td><td class="td-name">∪ est associative</td></tr>
+          <tr><td class="td-formula">(A∩B)∩C = A∩(B∩C)</td><td class="td-name">∩ est associative</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Idempotence</div><div class="tcard-sub">Propre aux ensembles — pas d'équivalent en arithmétique</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∪ A = A</td><td class="td-name">Idempotence de ∪</td></tr>
+          <tr><td class="td-formula">A ∩ A = A</td><td class="td-name">Idempotence de ∩</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. DISTRIBUTIVITÉ -->
+  <div class="cours-block" id="chap-distrib">
+    <div class="cours-h2">Distributivité <span class="badge-warn">⚠ priorité</span></div>
+    <p class="cours-intro">Contrairement à l'arithmétique où seule la multiplication distribue sur l'addition, ici ∩ ET ∪ distribuent l'un sur l'autre — dans les deux sens.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Les deux formes</div></div>
+      <table class="ftable">
+        <thead><tr><th>Forme développée</th><th>Forme factorisée</th><th>Lecture</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ (B ∪ C)</td><td class="td-formula">(A∩B) ∪ (A∩C)</td><td class="td-note">∩ distribue sur ∪</td></tr>
+          <tr><td class="td-formula">A ∪ (B ∩ C)</td><td class="td-formula">(A∪B) ∩ (A∪C)</td><td class="td-note">∪ distribue sur ∩</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box">
+      <strong>Méthode pour factoriser / développer</strong>
+      Repérez le facteur commun. <code>(A∩B) ∪ (A∩C)</code> → A commun, opération externe = ∩ → résultat : <code>A ∩ (B∪C)</code>. Même logique que factoriser <em>ab + ac = a(b+c)</em>.
+    </div>
+    <svg class="venn-svg" viewBox="0 0 340 140" style="max-width:480px" xmlns="http://www.w3.org/2000/svg">
+      <text x="85" y="12" font-family="DM Mono,monospace" font-size="10" fill="#7a7870" text-anchor="middle">A ∩ (B ∪ C)</text>
+      <ellipse cx="58" cy="72" rx="48" ry="52" fill="rgba(92,143,255,0.15)" stroke="rgba(92,143,255,0.4)" stroke-width="1"/>
+      <ellipse cx="98" cy="56" rx="34" ry="36" fill="rgba(76,175,130,0.15)" stroke="rgba(76,175,130,0.4)" stroke-width="1"/>
+      <ellipse cx="98" cy="95" rx="34" ry="30" fill="rgba(201,168,76,0.15)" stroke="rgba(201,168,76,0.35)" stroke-width="1"/>
+      <text x="48" y="72" font-family="DM Mono,monospace" font-size="11" fill="#8aabf0">A</text>
+      <text x="104" y="52" font-family="DM Mono,monospace" font-size="11" fill="#7ecfaa">B</text>
+      <text x="104" y="96" font-family="DM Mono,monospace" font-size="11" fill="#d4b35e">C</text>
+      <text x="170" y="78" font-family="DM Mono,monospace" font-size="16" fill="#7a7870" text-anchor="middle">=</text>
+      <text x="255" y="12" font-family="DM Mono,monospace" font-size="10" fill="#7a7870" text-anchor="middle">(A∩B) ∪ (A∩C)</text>
+      <ellipse cx="228" cy="72" rx="48" ry="52" fill="rgba(92,143,255,0.08)" stroke="rgba(92,143,255,0.3)" stroke-width="1"/>
+      <ellipse cx="268" cy="56" rx="34" ry="36" fill="rgba(76,175,130,0.08)" stroke="rgba(76,175,130,0.3)" stroke-width="1"/>
+      <ellipse cx="268" cy="95" rx="34" ry="30" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.25)" stroke-width="1"/>
+      <ellipse cx="246" cy="61" rx="16" ry="20" fill="rgba(130,200,160,0.38)" stroke="none"/>
+      <ellipse cx="246" cy="93" rx="15" ry="15" fill="rgba(201,168,76,0.38)" stroke="none"/>
+      <ellipse cx="228" cy="72" rx="48" ry="52" fill="none" stroke="rgba(92,143,255,0.3)" stroke-width="1"/>
+      <ellipse cx="268" cy="56" rx="34" ry="36" fill="none" stroke="rgba(76,175,130,0.3)" stroke-width="1"/>
+      <ellipse cx="268" cy="95" rx="34" ry="30" fill="none" stroke="rgba(201,168,76,0.25)" stroke-width="1"/>
+      <text x="218" y="72" font-family="DM Mono,monospace" font-size="11" fill="#8aabf0">A</text>
+      <text x="274" y="52" font-family="DM Mono,monospace" font-size="11" fill="#7ecfaa">B</text>
+      <text x="274" y="96" font-family="DM Mono,monospace" font-size="11" fill="#d4b35e">C</text>
+      <text x="170" y="132" font-family="DM Sans,sans-serif" font-size="10" fill="#7a7870" text-anchor="middle">Zones dorée et verte = intersections communes</text>
+    </svg>
+  </div>
+
+  <!-- 5. DE MORGAN -->
+  <div class="cours-block" id="chap-demorgan">
+    <div class="cours-h2">Lois de De Morgan <span class="badge-warn">⚠ priorité</span></div>
+    <p class="cours-intro">Ces lois permettent de transformer le complémentaire d'une union/intersection. Essentielles pour simplifier des expressions avec barre longue.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Deux lois symétriques</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th><th>Transformation</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A̅∪̅B = Ā ∩ B̄</td><td class="td-name">1re loi</td><td class="td-note">Complément d'union → intersection des compléments. ∪ devient ∩.</td></tr>
+          <tr><td class="td-formula">A̅∩̅B = Ā ∪ B̄</td><td class="td-name">2e loi</td><td class="td-note">Complément d'intersection → union des compléments. ∩ devient ∪.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Généralisation à 3 ensembles</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Remarque</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A̅∪̅B̅∪̅C = Ā ∩ B̄ ∩ C̄</td><td class="td-note">Chaque terme se complémente, ∪ → ∩</td></tr>
+          <tr><td class="td-formula">A̅∩̅B̅∩̅C = Ā ∪ B̄ ∪ C̄</td><td class="td-note">Chaque terme se complémente, ∩ → ∪</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box">
+      <strong>Règle mnémotechnique</strong>
+      On distribue la barre sur chaque terme et on inverse l'opérateur (∪ ↔ ∩). La barre "entre" dans l'expression.<br><br>
+      <code>A̅∪̅B</code> → barre sur chaque terme + inversion → <code>Ā ∩ B̄</code>
+    </div>
+    <svg class="venn-svg" viewBox="0 0 340 128" style="max-width:460px" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="14" width="150" height="106" rx="8" fill="rgba(201,168,76,0.07)" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+      <text x="80" y="9" font-family="DM Mono,monospace" font-size="9" fill="#7a7870" text-anchor="middle">A̅ ∪̅ B</text>
+      <ellipse cx="57" cy="67" rx="36" ry="38" fill="rgba(201,168,76,0.22)" stroke="rgba(92,143,255,0.4)" stroke-width="1"/>
+      <ellipse cx="97" cy="67" rx="36" ry="38" fill="rgba(201,168,76,0.22)" stroke="rgba(76,175,130,0.4)" stroke-width="1"/>
+      <ellipse cx="57" cy="67" rx="36" ry="38" fill="var(--bg2)" stroke="none"/>
+      <ellipse cx="97" cy="67" rx="36" ry="38" fill="var(--bg2)" stroke="none"/>
+      <rect x="6" y="15" width="148" height="104" rx="7" fill="rgba(201,168,76,0.2)" stroke="none"/>
+      <ellipse cx="57" cy="67" rx="36" ry="38" fill="var(--bg2)" stroke="none"/>
+      <ellipse cx="97" cy="67" rx="36" ry="38" fill="var(--bg2)" stroke="none"/>
+      <ellipse cx="57" cy="67" rx="36" ry="38" fill="none" stroke="rgba(92,143,255,0.45)" stroke-width="1"/>
+      <ellipse cx="97" cy="67" rx="36" ry="38" fill="none" stroke="rgba(76,175,130,0.45)" stroke-width="1"/>
+      <text x="45" y="72" font-family="DM Mono,monospace" font-size="11" fill="#8aabf0">A</text>
+      <text x="93" y="72" font-family="DM Mono,monospace" font-size="11" fill="#7ecfaa">B</text>
+      <text x="170" y="72" font-family="DM Mono,monospace" font-size="17" fill="#7a7870" text-anchor="middle">=</text>
+      <rect x="185" y="14" width="150" height="106" rx="8" fill="rgba(201,168,76,0.07)" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+      <text x="260" y="9" font-family="DM Mono,monospace" font-size="9" fill="#7a7870" text-anchor="middle">Ā ∩ B̄</text>
+      <ellipse cx="237" cy="67" rx="36" ry="38" fill="rgba(201,168,76,0.2)" stroke="rgba(92,143,255,0.45)" stroke-width="1"/>
+      <ellipse cx="277" cy="67" rx="36" ry="38" fill="rgba(201,168,76,0.2)" stroke="rgba(76,175,130,0.45)" stroke-width="1"/>
+      <ellipse cx="257" cy="67" rx="18" ry="32" fill="var(--bg2)" stroke="none"/>
+      <ellipse cx="237" cy="67" rx="36" ry="38" fill="none" stroke="rgba(92,143,255,0.45)" stroke-width="1"/>
+      <ellipse cx="277" cy="67" rx="36" ry="38" fill="none" stroke="rgba(76,175,130,0.45)" stroke-width="1"/>
+      <text x="220" y="72" font-family="DM Mono,monospace" font-size="11" fill="#8aabf0">A</text>
+      <text x="278" y="72" font-family="DM Mono,monospace" font-size="11" fill="#7ecfaa">B</text>
+      <text x="170" y="122" font-family="DM Sans,sans-serif" font-size="10" fill="#7a7870" text-anchor="middle">La zone dorée est identique des deux côtés</text>
+    </svg>
+  </div>
+
+  <!-- 6. ABSORPTION -->
+  <div class="cours-block" id="chap-absorption">
+    <div class="cours-h2">Lois d'absorption</div>
+    <p class="cours-intro">Un ensemble "absorbe" une expression qui lui est subordonnée. Ces lois permettent de simplifier directement sans développer.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Les deux lois</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Justification</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∪ (A ∩ B) = A</td><td class="td-note">A ∩ B ⊆ A, l'union n'ajoute rien de nouveau</td></tr>
+          <tr><td class="td-formula">A ∩ (A ∪ B) = A</td><td class="td-note">A ⊆ A ∪ B, l'intersection redonne A</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box">
+      <strong>Preuve rapide de A ∪ (A ∩ B) = A</strong>
+      <code>A ∪ (A∩B) = (A∪A) ∩ (A∪B) = A ∩ (A∪B) = A</code> en utilisant idempotence puis absorption pour ∩.
+    </div>
+  </div>
+
+  <!-- 7. INCLUSION -->
+  <div class="cours-block" id="chap-inclusion">
+    <div class="cours-h2">Inclusion et ses équivalences</div>
+    <p class="cours-intro">A ⊆ B signifie que tout élément de A est aussi dans B. Cette relation admet plusieurs caractérisations équivalentes.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Caractérisations de A ⊆ B</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Lecture</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ B = A</td><td class="td-note">L'intersection redonne le plus petit (A)</td></tr>
+          <tr><td class="td-formula">A ∪ B = B</td><td class="td-note">L'union redonne le plus grand (B)</td></tr>
+          <tr><td class="td-formula">B̄ ⊆ Ā</td><td class="td-note">Le complémentaire inverse l'inclusion</td></tr>
+          <tr><td class="td-formula">A ∩ B̄ = ∅</td><td class="td-note">Aucun élément de A ne "dépasse" B</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Sandwichage</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Lecture</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ B ⊆ A ⊆ A ∪ B</td><td class="td-note">∩ est le plus petit, ∪ est le plus grand</td></tr>
+          <tr><td class="td-formula">A ∩ B ⊆ B ⊆ A ∪ B</td><td class="td-note">Symétrique par commutativité</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 8. DIFFÉRENCE -->
+  <div class="cours-block" id="chap-diff">
+    <div class="cours-h2">Différence et différence symétrique</div>
+    <p class="cours-intro">A\B contient les éléments de A qui ne sont pas dans B. A△B contient les éléments dans l'un ou l'autre, mais pas les deux.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Définitions et formules</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th><th>Remarque</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A \ B = A ∩ B̄</td><td class="td-name">Différence</td><td class="td-note">A privé de B</td></tr>
+          <tr><td class="td-formula">A △ B = (A\B) ∪ (B\A)</td><td class="td-name">Diff. symétrique</td><td class="td-note">Union des différences</td></tr>
+          <tr><td class="td-formula">A △ B = (A∪B) \ (A∩B)</td><td class="td-name">Diff. symétrique</td><td class="td-note">Autre écriture</td></tr>
+          <tr><td class="td-formula">A △ B = (A∩B̄) ∪ (Ā∩B)</td><td class="td-name">Diff. symétrique</td><td class="td-note">Développée</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <svg class="venn-svg" viewBox="0 0 200 120" style="max-width:280px" xmlns="http://www.w3.org/2000/svg">
+      <text x="100" y="10" font-family="DM Mono,monospace" font-size="9" fill="#7a7870" text-anchor="middle">A △ B (zones colorées)</text>
+      <ellipse cx="78" cy="65" rx="52" ry="44" fill="rgba(92,143,255,0.3)" stroke="rgba(92,143,255,0.5)" stroke-width="1"/>
+      <ellipse cx="122" cy="65" rx="52" ry="44" fill="rgba(76,175,130,0.3)" stroke="rgba(76,175,130,0.5)" stroke-width="1"/>
+      <ellipse cx="100" cy="65" rx="22" ry="37" fill="var(--bg2)" stroke="none"/>
+      <ellipse cx="78" cy="65" rx="52" ry="44" fill="none" stroke="rgba(92,143,255,0.5)" stroke-width="1"/>
+      <ellipse cx="122" cy="65" rx="52" ry="44" fill="none" stroke="rgba(76,175,130,0.5)" stroke-width="1"/>
+      <text x="62" y="70" font-family="DM Mono,monospace" font-size="12" fill="#8aabf0">A</text>
+      <text x="128" y="70" font-family="DM Mono,monospace" font-size="12" fill="#7ecfaa">B</text>
+      <text x="100" y="113" font-family="DM Sans,sans-serif" font-size="9" fill="#7a7870" text-anchor="middle">A∩B (centre) exclu</text>
+    </svg>
+  </div>
+
+  <!-- 9. MÉMO GLOBAL -->
+  <div class="cours-block" id="chap-memo">
+    <div class="cours-h2">Mémo global — toutes les formules</div>
+    <p class="cours-intro">Tableau de référence complet. Utilisez-le comme antisèche avant de passer au quiz.</p>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Éléments spéciaux &amp; complémentaire</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ E = A</td><td class="td-name">Neutre de ∩</td></tr>
+          <tr><td class="td-formula">A ∪ ∅ = A</td><td class="td-name">Neutre de ∪</td></tr>
+          <tr><td class="td-formula">A ∪ E = E</td><td class="td-name">E absorbant ∪</td></tr>
+          <tr><td class="td-formula">A ∩ ∅ = ∅</td><td class="td-name">∅ absorbant ∩</td></tr>
+          <tr><td class="td-formula">A ∪ Ā = E</td><td class="td-name">Tiers exclu ★</td></tr>
+          <tr><td class="td-formula">A ∩ Ā = ∅</td><td class="td-name">Non-contradiction ★</td></tr>
+          <tr><td class="td-formula">Ā̄ = A</td><td class="td-name">Double complémentation</td></tr>
+          <tr><td class="td-formula">A ∪ A = A</td><td class="td-name">Idempotence ∪</td></tr>
+          <tr><td class="td-formula">A ∩ A = A</td><td class="td-name">Idempotence ∩</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Distributivité ★</div></div>
+      <table class="ftable">
+        <thead><tr><th>Développée</th><th>Factorisée</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∩ (B ∪ C)</td><td class="td-formula">(A∩B) ∪ (A∩C)</td></tr>
+          <tr><td class="td-formula">A ∪ (B ∩ C)</td><td class="td-formula">(A∪B) ∩ (A∪C)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">De Morgan ★</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Loi</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A̅∪̅B = Ā ∩ B̄</td><td class="td-name">1re loi</td></tr>
+          <tr><td class="td-formula">A̅∩̅B = Ā ∪ B̄</td><td class="td-name">2e loi</td></tr>
+          <tr><td class="td-formula">A̅∪̅B̅∪̅C = Ā ∩ B̄ ∩ C̄</td><td class="td-name">Généralisée ∪</td></tr>
+          <tr><td class="td-formula">A̅∩̅B̅∩̅C = Ā ∪ B̄ ∪ C̄</td><td class="td-name">Généralisée ∩</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tcard">
+      <div class="tcard-header"><div class="tcard-title">Absorption, inclusion, différence</div></div>
+      <table class="ftable">
+        <thead><tr><th>Formule</th><th>Nom</th></tr></thead>
+        <tbody>
+          <tr><td class="td-formula">A ∪ (A ∩ B) = A</td><td class="td-name">Absorption ∪</td></tr>
+          <tr><td class="td-formula">A ∩ (A ∪ B) = A</td><td class="td-name">Absorption ∩</td></tr>
+          <tr><td class="td-formula">A ∩ B ⊆ A ⊆ A ∪ B</td><td class="td-name">Sandwichage</td></tr>
+          <tr><td class="td-formula">A ⊆ B ⟺ A ∩ B = A</td><td class="td-name">Caractérisation ⊆</td></tr>
+          <tr><td class="td-formula">A ⊆ B ⟹ B̄ ⊆ Ā</td><td class="td-name">Inversion ⊆</td></tr>
+          <tr><td class="td-formula">A \ B = A ∩ B̄</td><td class="td-name">Différence</td></tr>
+          <tr><td class="td-formula">A △ B = (A\B) ∪ (B\A)</td><td class="td-name">Diff. symétrique</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="text-align:center;margin-top:1.4rem">
+      <button class="restart-btn" onclick="switchTab('quiz')" style="padding:12px 28px;font-size:14px">Lancer le quiz →</button>
+    </div>
+  </div>
+
+</div><!-- /cours-area -->
+
+<script>
+// ── TAB SWITCHING ──────────────────────────────────────────────────────────────
+const QUIZ_EL_IDS = ['quiz-area','result-screen'];
+const QUIZ_CLS = ['.stats-bar','.progress-wrap','.mode-bar'];
+
+function switchTab(tab) {
+  const toCours = tab === 'cours';
+  QUIZ_EL_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = toCours ? 'none' : '';
+  });
+  QUIZ_CLS.forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = toCours ? 'none' : '';
+  });
+  document.getElementById('cours-area').classList.toggle('show', toCours);
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', toCours ? i===1 : i===0));
+}
+
+// ── CHAPTER SWITCHING ─────────────────────────────────────────────────────────
+function showChap(id, btn) {
+  document.querySelectorAll('.cours-block').forEach(b => b.classList.remove('show','block-enter'));
+  document.querySelectorAll('.chap-btn').forEach(b => b.classList.remove('active'));
+  const block = document.getElementById('chap-' + id);
+  block.classList.add('show','block-enter');
+  if (btn) btn.classList.add('active');
+}
+
+// ── QUESTIONS ─────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  {cat:"Éléments spéciaux",diff:1,q:"Que vaut <span class='formula'>A ∩ E</span> ?",answers:["A","E","∅","Ā"],correct:0,hint:"E est l'ensemble universel, il contient tout.",expl:"<code>A ∩ E = A</code> — E est neutre pour ∩."},
+  {cat:"Éléments spéciaux",diff:1,q:"Que vaut <span class='formula'>A ∪ ∅</span> ?",answers:["∅","E","A","Ā"],correct:2,hint:"∅ ne contient aucun élément.",expl:"<code>A ∪ ∅ = A</code> — ∅ est neutre pour ∪."},
+  {cat:"Éléments spéciaux",diff:1,q:"Que vaut <span class='formula'>A ∪ E</span> ?",answers:["A","E","∅","Ā"],correct:1,hint:"E est absorbant pour ∪.",expl:"<code>A ∪ E = E</code> — E est absorbant pour ∪."},
+  {cat:"Éléments spéciaux",diff:1,q:"Que vaut <span class='formula'>A ∩ ∅</span> ?",answers:["A","E","∅","Ā"],correct:2,hint:"∅ est absorbant pour ∩.",expl:"<code>A ∩ ∅ = ∅</code> — ∅ est absorbant pour ∩."},
+  {cat:"Complémentaire",diff:1,q:"Que vaut <span class='formula'>A ∪ Ā</span> ?",answers:["A","∅","E","Ā"],correct:2,hint:"Tout élément est soit dans A, soit dans son complémentaire.",expl:"<code>A ∪ Ā = E</code> — loi du tiers exclu."},
+  {cat:"Complémentaire",diff:1,q:"Que vaut <span class='formula'>A ∩ Ā</span> ?",answers:["A","∅","E","Ā"],correct:1,hint:"Un élément ne peut pas être à la fois dans A et hors de A.",expl:"<code>A ∩ Ā = ∅</code> — loi de non-contradiction."},
+  {cat:"Complémentaire",diff:1,q:"Que vaut le double complémentaire <span class='formula'>Ā̄</span> ?",answers:["Ā","A","E","∅"],correct:1,hint:"Deux négations se compensent.",expl:"<code>Ā̄ = A</code> — double complémentation."},
+  {cat:"Complémentaire",diff:1,q:"Que vaut <span class='formula'>Ē</span> ?",answers:["E","∅","A","Ā"],correct:1,hint:"Le complémentaire de l'univers est vide.",expl:"<code>Ē = ∅</code> — rien n'est hors de E."},
+  {cat:"Idempotence",diff:1,q:"Que vaut <span class='formula'>A ∪ A</span> ?",answers:["2A","E","A","∅"],correct:2,hint:"L'union d'un ensemble avec lui-même ne change rien.",expl:"<code>A ∪ A = A</code> — idempotence de ∪."},
+  {cat:"Idempotence",diff:1,q:"Que vaut <span class='formula'>A ∩ A</span> ?",answers:["∅","A²","E","A"],correct:3,hint:"L'intersection avec soi-même est l'ensemble lui-même.",expl:"<code>A ∩ A = A</code> — idempotence de ∩."},
+  {cat:"Distributivité",diff:2,q:"Développez <span class='formula'>A ∩ (B ∪ C)</span>",answers:["(A∩B) ∪ (A∩C)","(A∪B) ∩ (A∪C)","(A∩B) ∩ (A∩C)","A ∩ B ∩ C"],correct:0,hint:"∩ distribue sur ∪, comme × sur +.",expl:"<code>A ∩ (B ∪ C) = (A∩B) ∪ (A∩C)</code>"},
+  {cat:"Distributivité",diff:2,q:"Développez <span class='formula'>A ∪ (B ∩ C)</span>",answers:["(A∪B) ∪ (A∪C)","(A∪B) ∩ (A∪C)","(A∩B) ∪ (A∩C)","A ∪ B ∪ C"],correct:1,hint:"∪ distribue aussi sur ∩.",expl:"<code>A ∪ (B ∩ C) = (A∪B) ∩ (A∪C)</code>"},
+  {cat:"Distributivité",diff:2,q:"Factorisez <span class='formula'>(A∩B) ∪ (A∩C)</span>",answers:["A ∪ (B∩C)","A ∩ (B∪C)","(A∪B) ∩ C","A ∩ B ∩ C"],correct:1,hint:"A est le facteur commun.",expl:"<code>(A∩B) ∪ (A∩C) = A ∩ (B∪C)</code>"},
+  {cat:"Distributivité",diff:2,q:"Factorisez <span class='formula'>(A∪B) ∩ (A∪C)</span>",answers:["A ∩ (B∪C)","A ∪ B ∪ C","A ∪ (B∩C)","(A∩B) ∪ C"],correct:2,hint:"A est le facteur commun pour ∪.",expl:"<code>(A∪B) ∩ (A∪C) = A ∪ (B∩C)</code>"},
+  {cat:"De Morgan",diff:2,q:"Que vaut <span class='formula'>A̅∪̅B</span> ?",answers:["Ā ∪ B̄","Ā ∩ B̄","A ∩ B","A ∪ B"],correct:1,hint:"Complément d'une union = intersection des compléments.",expl:"<code>A̅∪̅B = Ā ∩ B̄</code> — 1re loi de De Morgan."},
+  {cat:"De Morgan",diff:2,q:"Que vaut <span class='formula'>A̅∩̅B</span> ?",answers:["Ā ∩ B̄","A ∪ B","Ā ∪ B̄","A ∩ B"],correct:2,hint:"Complément d'une intersection = union des compléments.",expl:"<code>A̅∩̅B = Ā ∪ B̄</code> — 2e loi de De Morgan."},
+  {cat:"De Morgan",diff:2,q:"Par De Morgan, <span class='formula'>Ā ∩ B̄</span> s'écrit :",answers:["A̅∪̅B","A̅∩̅B","Ā ∪ B̄","A ∪ B"],correct:0,hint:"Quelle expression a Ā ∩ B̄ pour complémentaire ?",expl:"<code>Ā ∩ B̄ = A̅∪̅B</code>"},
+  {cat:"De Morgan",diff:2,q:"Que vaut <span class='formula'>A̅∪̅B̅∪̅C</span> ?",answers:["Ā ∩ B̄ ∩ C̄","Ā ∪ B̄ ∪ C̄","A ∩ B ∩ C","Ā ∩ B ∩ C"],correct:0,hint:"De Morgan généralisé : union → intersection des compléments.",expl:"<code>A̅∪̅B̅∪̅C = Ā ∩ B̄ ∩ C̄</code>"},
+  {cat:"De Morgan",diff:3,q:"Simplifiez <span class='formula'>(Ā ∩ B) ∪ (A ∩ B)</span>",answers:["A","B","E","∅"],correct:1,hint:"Factorisez par B, puis A ∪ Ā = E.",expl:"<code>(Ā∩B) ∪ (A∩B) = (Ā∪A) ∩ B = E ∩ B = B</code>"},
+  {cat:"Absorption",diff:2,q:"Que vaut <span class='formula'>A ∪ (A ∩ B)</span> ?",answers:["A ∩ B","A ∪ B","A","B"],correct:2,hint:"A ∩ B ⊆ A, l'union n'ajoute rien.",expl:"<code>A ∪ (A ∩ B) = A</code> — absorption."},
+  {cat:"Absorption",diff:2,q:"Que vaut <span class='formula'>A ∩ (A ∪ B)</span> ?",answers:["A ∩ B","A ∪ B","B","A"],correct:3,hint:"A ⊆ A ∪ B, l'intersection donne A.",expl:"<code>A ∩ (A ∪ B) = A</code> — absorption."},
+  {cat:"Inclusion",diff:2,q:"<span class='formula'>A ⊆ B</span> est équivalent à :",answers:["A ∪ B = A","A ∩ B = B","A ∩ B = A","A ∪ B = E"],correct:2,hint:"Leur intersection est le plus petit des deux.",expl:"<code>A ⊆ B ⟺ A ∩ B = A</code>"},
+  {cat:"Inclusion",diff:2,q:"<span class='formula'>A ⊆ B</span> implique que <span class='formula'>A ∪ B</span> vaut :",answers:["A","E","B","A ∩ B"],correct:2,hint:"L'union est le plus grand.",expl:"<code>A ⊆ B ⟺ A ∪ B = B</code>"},
+  {cat:"Inclusion",diff:2,q:"Si <span class='formula'>A ⊆ B</span>, que peut-on dire de B̄ et Ā ?",answers:["B̄ ⊆ Ā","Ā ⊆ B̄","B̄ = Ā","Ā ∩ B̄ = ∅"],correct:0,hint:"Le complémentaire inverse l'inclusion.",expl:"<code>A ⊆ B ⟹ B̄ ⊆ Ā</code>"},
+  {cat:"Différence",diff:2,q:"La différence <span class='formula'>A \\ B</span> est égale à :",answers:["A ∩ B","A ∪ B̄","A ∩ B̄","Ā ∩ B"],correct:2,hint:"Les éléments de A qui ne sont pas dans B.",expl:"<code>A \\ B = A ∩ B̄</code>"},
+  {cat:"Différence",diff:2,q:"La différence symétrique <span class='formula'>A △ B</span> est égale à :",answers:["(A∩B) ∪ (Ā∩B̄)","(A\\B) ∪ (B\\A)","A ∪ B","(A∪B) ∩ (A∩B)"],correct:1,hint:"Éléments dans l'un mais pas dans l'autre.",expl:"<code>A △ B = (A\\B) ∪ (B\\A)</code>"},
+  {cat:"Difficile ★",diff:3,q:"Simplifiez <span class='formula'>A ∪ Ā ∪ (A ∩ B)</span>",answers:["A ∩ B","A ∪ B","E","B"],correct:2,hint:"Commencez par A ∪ Ā…",expl:"<code>A ∪ Ā ∪ (A∩B) = E ∪ (A∩B) = E</code>"},
+  {cat:"Difficile ★",diff:3,q:"Que vaut <span class='formula'>(A ∪ B ∪ C̄) ∩ C ∩ B̄</span> ?",answers:["A ∩ C","A ∩ B̄ ∩ C","B ∩ C","A ∩ B̄"],correct:1,hint:"C̄ ∩ C = ∅, simplifiez ensuite.",expl:"<code>(A∪B)∩C∩B̄ = A∩B̄∩C</code>"},
+  {cat:"Difficile ★",diff:3,q:"Simplifiez <span class='formula'>(A ∩ B) ∪ (A ∩ B̄)</span>",answers:["A ∩ B","B","A","A ∪ B"],correct:2,hint:"Factorisez par A, puis B ∪ B̄ = ?",expl:"<code>(A∩B)∪(A∩B̄) = A∩(B∪B̄) = A∩E = A</code>"},
+  {cat:"Difficile ★",diff:3,q:"Simplifiez <span class='formula'>(A ∪ B) ∩ (A ∪ B̄)</span>",answers:["A ∪ B","B","A","A ∩ B"],correct:2,hint:"Factorisez par A.",expl:"<code>(A∪B)∩(A∪B̄) = A∪(B∩B̄) = A∪∅ = A</code>"},
+  {cat:"Difficile ★",diff:3,q:"Que vaut <span class='formula'>Ā ∩ (A ∪ B)</span> ?",answers:["∅","Ā ∩ B","B","Ā"],correct:1,hint:"Distribuez ∩ sur ∪.",expl:"<code>Ā∩(A∪B) = (Ā∩A)∪(Ā∩B) = ∅∪(Ā∩B) = Ā∩B</code>"},
+  {cat:"Difficile ★",diff:3,q:"<span class='formula'>(A̅∩̅B̅) ∪ (A ∩ B)</span> représente :",answers:["A △ B","Le complémentaire de A △ B","A ∪ B","A ∩ B"],correct:1,hint:"A△B = éléments dans l'un mais pas l'autre. Que reste-t-il ?",expl:"Éléments dans les deux ou dans aucun = complément de A△B."},
+  {cat:"Difficile ★",diff:3,q:"Simplifiez <span class='formula'>(A ∩ B̄) ∪ (Ā ∩ B̄)</span>",answers:["B̄","A ∩ B̄","Ā ∩ B̄","A △ B"],correct:0,hint:"Factorisez par B̄.",expl:"<code>(A∩B̄)∪(Ā∩B̄) = (A∪Ā)∩B̄ = E∩B̄ = B̄</code>"},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let mode='all', pool=[], current=null, answered=false;
+let stats={total:0,correct:0,wrong:0}, streak=0, questionCount=0;
+const ROUND_SIZE = 15;
+let missed = [];
+
+// ── HELPERS ────────────────────────────────────────────────────────────────────
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildPool(){
+  let qs=QUESTIONS;
+  if(mode==='complementaire') qs=QUESTIONS.filter(q=>['Complémentaire','Éléments spéciaux','Idempotence'].includes(q.cat));
+  else if(mode==='distributivite') qs=QUESTIONS.filter(q=>['Distributivité','Absorption'].includes(q.cat));
+  else if(mode==='demorgan') qs=QUESTIONS.filter(q=>q.cat==='De Morgan');
+  else if(mode==='inclusion') qs=QUESTIONS.filter(q=>['Inclusion','Différence'].includes(q.cat));
+  else if(mode==='difficile') qs=QUESTIONS.filter(q=>q.diff>=3);
+  return shuffle(qs);
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',b.textContent.toLowerCase().includes(m)||(m==='all'&&i===0)));
+  restart();
+}
+
+function updateStats(){
+  document.getElementById('stat-q').textContent=stats.total;
+  document.getElementById('stat-ok').textContent=stats.correct;
+  document.getElementById('stat-ko').textContent=stats.wrong;
+  document.getElementById('stat-pct').textContent=stats.total>0?Math.round(stats.correct/stats.total*100)+'%':'—';
+  document.getElementById('progress-fill').style.width=(stats.total>0?stats.correct/stats.total*100:0)+'%';
+}
+
+// ── QUIZ ───────────────────────────────────────────────────────────────────────
+function loadQuestion(){
+  if(stats.total>=ROUND_SIZE){showResult();return;}
+  if(pool.length===0) pool=buildPool();
+  current=pool.shift(); answered=false; questionCount++;
+  document.getElementById('cat-badge').textContent=current.cat;
+  document.getElementById('q-num').textContent=`Question ${questionCount} / ${ROUND_SIZE}`;
+  document.getElementById('question-text').innerHTML=current.q;
+  const indices=shuffle([0,1,2,3]);
+  const correctShuffled=indices.indexOf(current.correct);
+  const answersEl=document.getElementById('answers');
+  answersEl.innerHTML='';
+  const letters=['A','B','C','D'];
+  indices.forEach((origIdx,newIdx)=>{
+    const btn=document.createElement('button');
+    btn.className='ans-btn';
+    btn.innerHTML=`<span class="ans-letter">${letters[newIdx]}</span>${current.answers[origIdx]}`;
+    btn.onclick=()=>selectAnswer(btn,newIdx===correctShuffled);
+    answersEl.appendChild(btn);
+  });
+  answersEl.dataset.correct=correctShuffled;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('next-btn').classList.remove('visible');
+  document.getElementById('hint-text').className='hint-text';
+  document.getElementById('hint-btn').style.display='inline';
+  const card=document.getElementById('main-card');
+  card.className='card card-enter'; card.offsetWidth;
+}
+
+function selectAnswer(btn,isCorrect){
+  if(answered)return; answered=true; stats.total++;
+  const answersEl=document.getElementById('answers');
+  const correctIdx=parseInt(answersEl.dataset.correct);
+  const allBtns=answersEl.querySelectorAll('.ans-btn');
+  allBtns.forEach(b=>b.disabled=true);
+  if(isCorrect){
+    btn.classList.add('selected-correct'); streak++; stats.correct++; showFeedback(true);
+  } else {
+    btn.classList.add('selected-wrong'); allBtns[correctIdx].classList.add('reveal-correct');
+    streak=0; stats.wrong++; showFeedback(false);
+    missed.push({q:current.q.replace(/<[^>]*>/g,''),a:current.answers[current.correct]});
+    const card=document.getElementById('main-card');
+    card.classList.add('shake'); setTimeout(()=>card.classList.remove('shake'),350);
+  }
+  document.getElementById('hint-btn').style.display='none';
+  document.getElementById('next-btn').classList.add('visible');
+  updateStats();
+}
+
+function showFeedback(ok){
+  const fb=document.getElementById('feedback');
+  const card=document.getElementById('main-card');
+  if(ok){
+    fb.className='feedback correct-fb show';
+    const msgs=['Parfait !','Exact !','Très bien !','Bonne réponse !','Correct !'];
+    fb.innerHTML=`<strong>${msgs[Math.floor(Math.random()*msgs.length)]}${streak>=3?` <span style="color:var(--accent)">🔥 ×${streak}</span>`:''}</strong><span class="expl">${current.expl}</span>`;
+    card.classList.add('correct');
+  } else {
+    fb.className='feedback wrong-fb show';
+    fb.innerHTML=`<strong>Pas tout à fait…</strong><span class="expl">${current.expl}</span>`;
+    card.classList.add('wrong');
+  }
+}
+
+function nextQuestion(){document.getElementById('main-card').classList.remove('correct','wrong');loadQuestion();}
+function showHint(){document.getElementById('hint-text').textContent=current.hint;document.getElementById('hint-text').classList.add('show');document.getElementById('hint-btn').style.display='none';}
+
+function showResult(){
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('result-screen').classList.add('show');
+  const pct=Math.round(stats.correct/stats.total*100);
+  document.getElementById('result-score').textContent=`${stats.correct} / ${stats.total}`;
+  let title,msg;
+  if(pct>=90){title='🎓 Excellent !';msg='Maîtrise parfaite des identités ensemblistes.';}
+  else if(pct>=70){title='👍 Très bien !';msg='Bonne maîtrise. Revoyez les points manqués.';}
+  else if(pct>=50){title='📚 Pas mal !';msg='La pratique est la clé. Continuez !';}
+  else{title='💡 À retravailler';msg='Revoyez les formules et recommencez.';}
+  document.getElementById('result-emoji').textContent=title;
+  document.getElementById('result-msg').textContent=msg;
+  if(missed.length>0){
+    const ms=document.getElementById('missed-section');
+    ms.innerHTML=`<div class="missed-title">À revoir (${missed.length})</div>`;
+    missed.slice(0,8).forEach(m=>{ms.innerHTML+=`<div class="missed-item"><div class="mi-q">${m.q}</div><div class="mi-a">→ ${m.a}</div></div>`;});
+  }
+}
+
+function restart(){
+  stats={total:0,correct:0,wrong:0}; streak=0; questionCount=0; missed=[]; pool=buildPool();
+  document.getElementById('quiz-area').style.display='block';
+  document.getElementById('result-screen').classList.remove('show');
+  updateStats(); loadQuestion();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){const nb=document.getElementById('next-btn');if(nb.classList.contains('visible'))nextQuestion();}
+  if(!answered){const map={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};const idx=map[e.key.toLowerCase()];if(idx!==undefined){const btns=document.querySelectorAll('.ans-btn');if(btns[idx])btns[idx].click();}}
+});
+
+pool=buildPool(); updateStats(); loadQuestion();
+</script>
+</body>
+</html>
